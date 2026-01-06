@@ -50,6 +50,16 @@ for region in "${REGIONS[@]}"; do
     kubectl kustomize ${REPO_ROOT}/monitoring/prometheus-operator |
         kubectl --context ${CONTEXT_NAME} apply --force-conflicts --server-side -f -
 
+    # The ServiceMonitors below need these CRDs
+    kubectl --context ${CONTEXT_NAME} wait --for condition=established --timeout=60s \
+        crd/servicemonitors.monitoring.coreos.com crd/prometheusrules.monitoring.coreos.com
+
+    # Metrics the CloudNativePG dashboard needs besides the PostgreSQL ones
+    kubectl kustomize ${REPO_ROOT}/monitoring/kube-state-metrics |
+        kubectl --context ${CONTEXT_NAME} apply --force-conflicts --server-side -f -
+    kubectl kustomize ${REPO_ROOT}/monitoring/node-exporter |
+        kubectl --context ${CONTEXT_NAME} apply --force-conflicts --server-side -f -
+
     # We make sure that monitoring workloads are deployed in the infrastructure node.
     kubectl kustomize ${REPO_ROOT}/monitoring/prometheus-instance |
         kubectl --context=${CONTEXT_NAME} apply --force-conflicts --server-side -f -
@@ -57,6 +67,26 @@ for region in "${REGIONS[@]}"; do
         patch deployment prometheus-operator \
         --type='merge' \
         --patch='{"spec":{"template":{"spec":{"tolerations":[{"key":"node-role.kubernetes.io/infra","operator":"Exists","effect":"NoSchedule"}],"nodeSelector":{"node-role.kubernetes.io/infra":""}}}}}'
+
+    # Kind does not give Prometheus a kubelet Endpoints object to scrape, so create one
+    kubectl --context=${CONTEXT_NAME} apply -f ${REPO_ROOT}/monitoring/prometheus-instance/servicemonitor-kubelet.yaml
+    NODE_IPS=$(kubectl --context ${CONTEXT_NAME} get nodes -o jsonpath='{range .items[*]}{.status.addresses[?(@.type=="InternalIP")].address}{"\n"}{end}')
+    cat <<EOF | kubectl --context=${CONTEXT_NAME} apply -f -
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: kubelet
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: kubelet
+subsets:
+- addresses:
+$(for ip in ${NODE_IPS}; do echo "  - ip: ${ip}"; done)
+  ports:
+  - name: https-metrics
+    port: 10250
+    protocol: TCP
+EOF
 
     echo "-------------------------------------------------------------"
     echo " 📈 Provisioning Grafana resources for region: ${region}"
