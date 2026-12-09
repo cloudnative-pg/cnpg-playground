@@ -1,0 +1,133 @@
+name: e2e
+
+# Runs the commands the READMEs tell users to run (see tests/e2e/e2e.sh).
+on:
+  pull_request:
+    paths: &paths
+      - scripts/**
+      - demo/**
+      - monitoring/**
+      - k8s/**
+      - tests/**
+      - README.md
+      - renovate.json
+      - .github/workflows/e2e.yaml
+  push:
+    branches: [main]
+    paths: *paths
+  schedule:
+    # Weekly, to catch changes in what is not pinned: the cnpg plugin, cmctl,
+    # the image catalog and the runner image.
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: Scenario to run
+        type: choice
+        default: all
+        options: [all, default, klio, klio-only, legacy, csi-hostpath]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# A new commit on a pull request cancels the run of the previous one. Other
+# runs have their own group, so they never cancel each other.
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    # The schedule runs in the main repository only, not in forks
+    if: github.event_name != 'schedule' || github.repository == 'cloudnative-pg/cnpg-playground'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      scenarios: ${{ steps.changes.outputs.scenarios }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: tests/e2e/e2e.sh docs-sync
+
+      # A pull request that changes only Markdown files cannot break the
+      # scenarios: docs-sync is enough for it.
+      - name: Check if the scenarios must run
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          scenarios=true
+          if [ -n "${PR}" ]; then
+            files=$(gh pr diff "${PR}" --name-only -R "${GITHUB_REPOSITORY}")
+            grep -qv '\.md$' <<<"${files}" || scenarios=false
+          fi
+          echo "scenarios=${scenarios}" >>"${GITHUB_OUTPUT}"
+
+  e2e:
+    needs: lint
+    if: needs.lint.outputs.scenarios == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [default, klio, klio-only, legacy, csi-hostpath]
+    env:
+      SCENARIO: ${{ matrix.scenario }}
+      # Relative to the checkout
+      E2E_DIAG_DIR: diagnostics
+    steps:
+      - uses: actions/checkout@v7
+
+      # kind, kubectl, helm, jq and docker come with the runner image. The cnpg
+      # plugin and cmctl are the only tools that are not pinned: the README
+      # tells users to install the latest. If this step fails, or a scenario
+      # starts to fail with a new release of one of them, the change under
+      # test is not the cause.
+      - name: Install the latest cnpg plugin and cmctl
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Runner image: ${ImageOS} ${ImageVersion}"
+          cd "${RUNNER_TEMP}"
+          for attempt in 1 2 3; do
+            gh release download -R cloudnative-pg/cloudnative-pg --clobber \
+              --pattern 'kubectl-cnpg_*_linux_x86_64.tar.gz' &&
+              gh release download -R cert-manager/cmctl --clobber \
+                --pattern 'cmctl_linux_amd64.tar.gz' &&
+              break
+            [ "${attempt}" -lt 3 ] || exit 1
+            sleep 10
+          done
+          tar -xzf kubectl-cnpg_*_linux_x86_64.tar.gz kubectl-cnpg
+          tar -xzf cmctl_linux_amd64.tar.gz cmctl
+          sudo install kubectl-cnpg cmctl /usr/local/bin/
+
+      # The README asks for this on Linux ("Using Linux or WSL2")
+      - name: Raise inotify limits
+        run: |
+          sudo sysctl fs.inotify.max_user_watches=524288
+          sudo sysctl fs.inotify.max_user_instances=512
+
+      # The timeout is below the one of the job, so that the next steps run
+      - name: Run the scenario
+        if: ${{ !inputs.scenario || inputs.scenario == 'all' || inputs.scenario == matrix.scenario }}
+        timeout-minutes: 50
+        run: tests/e2e/e2e.sh "${SCENARIO}"
+
+      # A failed scenario collects its diagnostics itself. This step is for a
+      # scenario that was killed (timeout, cancellation) before it could.
+      - name: Collect diagnostics
+        if: failure() || cancelled()
+        timeout-minutes: 5
+        run: tests/e2e/e2e.sh diagnose
+
+      - name: Upload diagnostics
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnostics-${{ matrix.scenario }}
+          path: ${{ env.E2E_DIAG_DIR }}
+          retention-days: 7
+          if-no-files-found: warn

@@ -14,7 +14,14 @@ cnpg-playground's automated tests:
    `DRY_RUN` mode, so these tests run against the no-op stand-ins in
    `tests/helpers/stubs/` instead of requiring the real tools.
 
-Real Kind clusters are not tested here.
+4. **End-to-end tests** (`tests/e2e/`): run the commands of the READMEs on real
+   Kind clusters, in five scenarios. They take 5 to 15 minutes each, so
+   `scripts/test.sh` does not run them (it only checks the script, and the
+   `e2e` workflow runs them). See the header of `tests/e2e/e2e.sh`. The command
+   `tests/e2e/e2e.sh docs-sync` fails when the READMEs and
+   `tests/e2e/docs-commands.txt` differ, so update that file when you change a
+   command in a README. A scenario ends with `./scripts/teardown.sh`, which
+   removes every playground cluster, so it refuses to start if one exists.
 
 ## Running locally
 

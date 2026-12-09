@@ -1,0 +1,74 @@
+# Commands in the ```bash blocks of the READMEs. `tests/e2e/e2e.sh docs-sync` fails
+# when this file and the READMEs differ, in either direction, so every
+# documented command is either run by the test or listed here as not run.
+#
+# "@ <README>" starts the section of a README. Then, one command per line:
+#
+#   <id> <command>    run by tests/e2e/e2e.sh with `run_doc <id>`
+#   -    <command>    not run; the comment above the group says why
+#
+# The command is everything after the first field, as written in the README,
+# with these changes only: "\" continuations are joined with one space, and a
+# for/while/if block is joined on one line. Comment lines of a block are
+# skipped; a comment after a command is part of the command.
+#
+# The test runs the commands as written, with two exceptions, both visible
+# where the test calls them:
+#   - `run_doc <id> local` appends a region where the docs use the default ones
+#   - `run_doc_local <id>` replaces the example region "eu" with "local", as the
+#     README tells the reader to do
+# One-region scenarios use the region "local" because the restore commands
+# below are written for it.
+
+@ README.md
+setup           ./scripts/setup.sh
+setup-local     ./scripts/setup.sh local
+info            ./scripts/info.sh
+get-nodes       kubectl get nodes
+setup-csi       DEPLOY_CSI_HOSTPATH=true ./scripts/setup.sh
+csi-plugin-pod  kubectl get pods -n default -l app.kubernetes.io/name=csi-hostpathplugin -o wide
+requirements    REQUIREMENTS_ONLY=true ./demo/setup.sh
+teardown        ./scripts/teardown.sh
+# Same scripts as above, with other regions or credentials
+- ./scripts/setup.sh it de
+- RUSTFS_ROOT_USER=myuser RUSTFS_ROOT_PASSWORD=mypassword ./scripts/setup.sh
+- ./scripts/teardown.sh it
+# The registry cache is optional and not tested
+- REGISTRY_CACHE=true ./scripts/setup.sh
+- REMOVE_REGISTRY_CACHE=true ./scripts/teardown.sh
+# Manual operator install, an alternative to demo/setup.sh
+- for region in eu na; do kubectl cnpg install generate --control-plane | kubectl --context kind-k8s-${region} apply -f - --server-side; kubectl --context kind-k8s-${region} rollout status deployment -n cnpg-system cnpg-controller-manager; done
+
+@ demo/README.md
+demo            ./demo/setup.sh
+demo-legacy     LEGACY=true ./demo/setup.sh
+demo-klio       KLIO=true ./demo/setup.sh
+demo-klio-only  BARMAN_CLOUD_PLUGIN=false KLIO=true ./demo/setup.sh
+klio-backup     kubectl cnpg backup pg-eu --context kind-k8s-eu --backup-target primary --method plugin --plugin-name klio.cnpg.io
+restore-barman  REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=18 envsubst '${REGION} ${IMAGE_CATALOG_NAME} ${POSTGRESQL_VERSION}' < demo/templates/barman-cloud/cluster-restore.yaml | kubectl --context kind-k8s-local apply -f -
+restore-klio    REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=18 envsubst '${REGION} ${IMAGE_CATALOG_NAME} ${POSTGRESQL_VERSION}' < demo/templates/klio/cluster-restore.yaml | kubectl --context kind-k8s-local apply -f -
+restore-wait    kubectl --context kind-k8s-local wait --timeout 10m --for=condition=Ready cluster/pg-local-restore
+restore-cleanup kubectl --context kind-k8s-local delete cluster/pg-local-restore pluginconfiguration/klio-pg-local-restore certificate/pg-local-restore-klio-user secret/pg-local-restore-klio-user
+demo-teardown   ./demo/teardown.sh
+# Same scripts as above, with other regions
+- ./demo/setup.sh eu na apj
+- ./demo/teardown.sh eu na apj
+# Need templates written by the user
+- TEMPLATES_DIR=/path/to/my-templates ./demo/setup.sh
+- CLUSTER_TEMPLATE=/path/to/my-cluster.yaml ./demo/setup.sh
+- DRY_RUN=true CLUSTER_TEMPLATE=/path/to/my-cluster.yaml ./demo/setup.sh
+# Unreleased code (TRUNK) and YAML rendering options are not tested
+- TRUNK=true ./demo/setup.sh
+- DRY_RUN=true ./demo/setup.sh
+- OUTPUT_DIR=/tmp/demo-yaml ./demo/setup.sh
+- DRY_RUN=true OUTPUT_DIR=/tmp/demo-yaml ./demo/setup.sh
+
+@ monitoring/README.md
+monitoring      ./setup.sh
+# Same script as above, with other regions or contexts
+- ./setup.sh it de
+- ./setup.sh local
+- K8S_CONTEXT_PREFIX="" K8S_NAME="" ./monitoring/setup.sh eu na
+# Run until interrupted
+- kubectl port-forward service/grafana-service 3001:3000 -n grafana --context kind-k8s-eu
+- kubectl port-forward service/grafana-service 3002:3000 -n grafana --context kind-k8s-na
