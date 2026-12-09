@@ -15,7 +15,9 @@
     {
       "customType": "regex",
       "description": "Version variables in shell scripts annotated with # renovate comments",
-      "fileMatch": ["(^|/)[^/]*\\.sh$"],
+      "managerFilePatterns": [
+        "/(^|/)[^/]*\\.sh$/"
+      ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\n\\s*[A-Z0-9_]+=\"\\$\\{[A-Z0-9_]+:-(?<currentValue>[^\"]+)\\}\""
       ],
@@ -24,7 +26,9 @@
     {
       "customType": "regex",
       "description": "Tool versions in GitHub workflows annotated with # renovate comments",
-      "fileMatch": ["(^|/)\\.github/workflows/[^/]+\\.ya?ml$"],
+      "managerFilePatterns": [
+        "/(^|/)\\.github/workflows/[^/]+\\.ya?ml$/"
+      ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\n\\s*[A-Z0-9_]+: (?<currentValue>[^\\s]+)"
       ],
@@ -33,7 +37,9 @@
     {
       "customType": "regex",
       "description": "GitHub refs in kustomization.yaml resources",
-      "fileMatch": ["(^|/)kustomization\\.yaml$"],
+      "managerFilePatterns": [
+        "/(^|/)kustomization\\.yaml$/"
+      ],
       "matchStrings": [
         "https://github\\.com/(?<depName>[^/?]+/[^/?]+)[^?]*\\?ref=(?<currentValue>[^\\s]+)"
       ],
