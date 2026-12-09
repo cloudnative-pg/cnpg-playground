@@ -24,6 +24,8 @@
 # against committed fixtures in tests/dryrun/golden/. demo/setup.sh checks
 # for kind/kubectl/kubectl-cnpg/cmctl on PATH but never actually invokes them
 # in DRY_RUN mode, so tests/helpers/stubs stands in for the real tools.
+# setup.sh runs under env -i so a developer's exported LEGACY, KLIO, *_VERSION
+# or *_TEMPLATE variables cannot change the output.
 #
 
 setup() {
@@ -47,35 +49,35 @@ assert_rendered_yaml_is_clean() {
 }
 
 @test "plugin mode, single region (eu): renders and matches golden fixture" {
-    DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" run "${repo_root}/demo/setup.sh" eu
+    run env -i HOME="${HOME}" PATH="${PATH}" KUBECONFIG="${KUBECONFIG}" DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" "${repo_root}/demo/setup.sh" eu
     [ "${status}" -eq 0 ]
     assert_rendered_yaml_is_clean "${BATS_TEST_TMPDIR}/out"
     diff -r "${golden_dir}/plugin-eu" "${BATS_TEST_TMPDIR}/out"
 }
 
 @test "plugin mode, two regions (eu na): renders and matches golden fixture" {
-    DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" run "${repo_root}/demo/setup.sh" eu na
+    run env -i HOME="${HOME}" PATH="${PATH}" KUBECONFIG="${KUBECONFIG}" DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" "${repo_root}/demo/setup.sh" eu na
     [ "${status}" -eq 0 ]
     assert_rendered_yaml_is_clean "${BATS_TEST_TMPDIR}/out"
     diff -r "${golden_dir}/plugin-eu-na" "${BATS_TEST_TMPDIR}/out"
 }
 
 @test "legacy mode, single region (eu): renders and matches golden fixture" {
-    LEGACY=true DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" run "${repo_root}/demo/setup.sh" eu
+    run env -i HOME="${HOME}" PATH="${PATH}" KUBECONFIG="${KUBECONFIG}" LEGACY=true DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" "${repo_root}/demo/setup.sh" eu
     [ "${status}" -eq 0 ]
     assert_rendered_yaml_is_clean "${BATS_TEST_TMPDIR}/out"
     diff -r "${golden_dir}/legacy-eu" "${BATS_TEST_TMPDIR}/out"
 }
 
 @test "legacy mode, two regions (eu na): renders and matches golden fixture" {
-    LEGACY=true DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" run "${repo_root}/demo/setup.sh" eu na
+    run env -i HOME="${HOME}" PATH="${PATH}" KUBECONFIG="${KUBECONFIG}" LEGACY=true DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" "${repo_root}/demo/setup.sh" eu na
     [ "${status}" -eq 0 ]
     assert_rendered_yaml_is_clean "${BATS_TEST_TMPDIR}/out"
     diff -r "${golden_dir}/legacy-eu-na" "${BATS_TEST_TMPDIR}/out"
 }
 
 @test "REQUIREMENTS_ONLY stops before any YAML generation" {
-    REQUIREMENTS_ONLY=true DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" run "${repo_root}/demo/setup.sh" eu
+    run env -i HOME="${HOME}" PATH="${PATH}" KUBECONFIG="${KUBECONFIG}" REQUIREMENTS_ONLY=true DRY_RUN=true OUTPUT_DIR="${BATS_TEST_TMPDIR}/out" "${repo_root}/demo/setup.sh" eu
     [ "${status}" -eq 0 ]
     [ -f "${BATS_TEST_TMPDIR}/out/eu.yaml" ]
     [ ! -s "${BATS_TEST_TMPDIR}/out/eu.yaml" ]

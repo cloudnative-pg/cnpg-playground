@@ -39,9 +39,9 @@ export KUBECONFIG
 rm -rf "${golden_dir}"
 mkdir -p "${golden_dir}"/{plugin-eu,plugin-eu-na,legacy-eu,legacy-eu-na}
 
-DRY_RUN=true OUTPUT_DIR="${golden_dir}/plugin-eu" "${repo_root}/demo/setup.sh" eu
-DRY_RUN=true OUTPUT_DIR="${golden_dir}/plugin-eu-na" "${repo_root}/demo/setup.sh" eu na
-LEGACY=true DRY_RUN=true OUTPUT_DIR="${golden_dir}/legacy-eu" "${repo_root}/demo/setup.sh" eu
-LEGACY=true DRY_RUN=true OUTPUT_DIR="${golden_dir}/legacy-eu-na" "${repo_root}/demo/setup.sh" eu na
+env -i HOME="${HOME}" PATH="${PATH}" KUBECONFIG="${KUBECONFIG}" DRY_RUN=true OUTPUT_DIR="${golden_dir}/plugin-eu" "${repo_root}/demo/setup.sh" eu
+env -i HOME="${HOME}" PATH="${PATH}" KUBECONFIG="${KUBECONFIG}" DRY_RUN=true OUTPUT_DIR="${golden_dir}/plugin-eu-na" "${repo_root}/demo/setup.sh" eu na
+env -i HOME="${HOME}" PATH="${PATH}" KUBECONFIG="${KUBECONFIG}" LEGACY=true DRY_RUN=true OUTPUT_DIR="${golden_dir}/legacy-eu" "${repo_root}/demo/setup.sh" eu
+env -i HOME="${HOME}" PATH="${PATH}" KUBECONFIG="${KUBECONFIG}" LEGACY=true DRY_RUN=true OUTPUT_DIR="${golden_dir}/legacy-eu-na" "${repo_root}/demo/setup.sh" eu na
 
 echo "✅ Golden fixtures regenerated under ${golden_dir}"
