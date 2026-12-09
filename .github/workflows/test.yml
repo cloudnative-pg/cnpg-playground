@@ -6,6 +6,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 # Tool versions for scripts/test.sh. Renovate updates them via the comments below.
 env:
   # renovate: datasource=github-releases depName=koalaman/shellcheck
