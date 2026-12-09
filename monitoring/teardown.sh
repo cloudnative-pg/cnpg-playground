@@ -23,7 +23,8 @@
 #
 
 # Source the common setup script
-source $(git rev-parse --show-toplevel)/scripts/common.sh
+# shellcheck source=scripts/common.sh
+source "$(cd "$(dirname "$0")/.." && pwd)/scripts/common.sh"
 
 # --- Main Logic ---
 # Determine regions from arguments, or auto-detect if none are provided
@@ -52,31 +53,31 @@ for region in "${REGIONS[@]}"; do
 
     echo "📈 Removing Grafana resources..."
     # Delete Grafana instance and dashboards
-    kubectl kustomize ${GIT_REPO_ROOT}/monitoring/grafana/ 2>/dev/null | \
-      kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
+    kubectl kustomize ${REPO_ROOT}/monitoring/grafana/ 2>/dev/null |
+        kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
 
     # Delete Grafana operator
     echo "📈 Removing Grafana operator..."
     kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true \
-      -f https://github.com/grafana/grafana-operator/releases/latest/download/kustomize-cluster_scoped.yaml || true
+        -f "https://github.com/grafana/grafana-operator/releases/download/${GRAFANA_OPERATOR_VERSION}/kustomize-cluster_scoped.yaml" || true
 
     echo "🔧 Removing kubelet monitoring resources..."
     kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true \
-      -f ${GIT_REPO_ROOT}/monitoring/prometheus-instance/servicemonitor-kubelet.yaml 2>/dev/null || true
-    
+        -f ${REPO_ROOT}/monitoring/prometheus-instance/servicemonitor-kubelet.yaml 2>/dev/null || true
+
     echo "🔥 Removing Prometheus resources..."
-    kubectl kustomize ${GIT_REPO_ROOT}/monitoring/prometheus-instance 2>/dev/null | \
-      kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
-    kubectl kustomize ${GIT_REPO_ROOT}/monitoring/prometheus-operator 2>/dev/null | \
-      kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
-    
+    kubectl kustomize ${REPO_ROOT}/monitoring/prometheus-instance 2>/dev/null |
+        kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
+    kubectl kustomize ${REPO_ROOT}/monitoring/prometheus-operator 2>/dev/null |
+        kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
+
     echo "🖥️  Removing node-exporter..."
-    kubectl kustomize ${GIT_REPO_ROOT}/monitoring/node-exporter 2>/dev/null | \
-      kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
-    
+    kubectl kustomize ${REPO_ROOT}/monitoring/node-exporter 2>/dev/null |
+        kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
+
     echo "📊 Removing kube-state-metrics..."
-    kubectl kustomize ${GIT_REPO_ROOT}/monitoring/kube-state-metrics 2>/dev/null | \
-      kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
+    kubectl kustomize ${REPO_ROOT}/monitoring/kube-state-metrics 2>/dev/null |
+        kubectl --context ${CONTEXT_NAME} delete --ignore-not-found=true -f - 2>/dev/null || true
 
     echo "🗑️  Removing prometheus-operator namespace..."
     kubectl --context ${CONTEXT_NAME} delete namespace prometheus-operator --ignore-not-found=true || true
@@ -86,4 +87,3 @@ for region in "${REGIONS[@]}"; do
 done
 
 echo "✅ Monitoring cleanup complete!"
-
