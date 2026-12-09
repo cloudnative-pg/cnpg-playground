@@ -9,7 +9,7 @@ on:
 # Tool versions for scripts/test.sh. Renovate updates them via the comments below.
 env:
   # renovate: datasource=github-releases depName=koalaman/shellcheck
-  SHELLCHECK_VERSION: v0.11.0
+  SHELLCHECK_VERSION: v0.12.0
   # renovate: datasource=github-releases depName=mvdan/sh
   SHFMT_VERSION: v3.15.0
   # renovate: datasource=github-releases depName=bats-core/bats-core
