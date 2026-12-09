@@ -50,6 +50,18 @@ K8S_CONTEXT_PREFIX="" K8S_NAME="" ./monitoring/setup.sh eu na
 
 ---
 
+## Teardown
+
+To remove the monitoring components from the regions, run:
+
+```bash
+./teardown.sh
+```
+
+Like `setup.sh`, it accepts region names.
+
+---
+
 ## Accessing the Dashboard
 
 Once installation completes, you can access Grafana via port forwarding.
