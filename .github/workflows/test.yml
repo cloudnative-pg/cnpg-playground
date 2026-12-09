@@ -6,10 +6,7 @@ on:
   push:
     branches: [main]
 
-# Pinned tool versions for the static-analysis/test tooling used by
-# scripts/test.sh. These are unrelated to the playground's own runtime
-# dependencies (see scripts/common.sh) and are tracked separately by
-# Renovate via the datasource comments below.
+# Tool versions for scripts/test.sh. Renovate updates them via the comments below.
 env:
   # renovate: datasource=github-releases depName=koalaman/shellcheck
   SHELLCHECK_VERSION: v0.11.0
@@ -54,9 +51,6 @@ jobs:
             "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64"
           sudo chmod +x /usr/local/bin/yq
           yq --version
-
-      - name: Ensure stub binaries are executable
-        run: chmod +x tests/helpers/stubs/*
 
       - name: Run test suite
         run: ./scripts/test.sh

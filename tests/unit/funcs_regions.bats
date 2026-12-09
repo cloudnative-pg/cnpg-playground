@@ -19,9 +19,8 @@
 ##
 
 #
-# Unit tests for scripts/funcs_regions.sh. Sources the file directly (not
-# scripts/common.sh), so K8S_BASE_NAME/K8S_CONTEXT_PREFIX are set by hand and
-# there's no dependency on any external tool beyond bash builtins.
+# Unit tests for scripts/funcs_regions.sh. It is sourced directly, so
+# K8S_BASE_NAME and K8S_CONTEXT_PREFIX are set by hand.
 #
 
 setup() {

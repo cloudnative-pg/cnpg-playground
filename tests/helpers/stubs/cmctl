@@ -1,5 +1,3 @@
 #!/usr/bin/env bash
-# No-op stand-in for `cmctl`, used only to satisfy the prerequisite check in
-# demo/setup.sh during DRY_RUN template-rendering tests, which never actually
-# invoke cmctl.
+# No-op stand-in for `cmctl`: dry-run tests only check that it is on PATH.
 exit 0
