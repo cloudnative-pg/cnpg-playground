@@ -15,7 +15,7 @@ env:
   # renovate: datasource=github-releases depName=bats-core/bats-core
   BATS_CORE_VERSION: v1.14.0
   # renovate: datasource=github-releases depName=mikefarah/yq
-  YQ_VERSION: v4.53.3
+  YQ_VERSION: v4.54.3
 
 jobs:
   test:
