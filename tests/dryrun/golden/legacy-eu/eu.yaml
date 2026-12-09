@@ -14,7 +14,7 @@ spec:
       operator: Exists
       effect: NoSchedule
     enablePodAntiAffinity: true
-    topologyKey: kubernetes.io/hostname
+    topologyKey: topology.kubernetes.io/zone
     podAntiAffinityType: required
 
   postgresql:
@@ -43,19 +43,6 @@ spec:
   bootstrap:
     initdb:
       dataChecksums: true
-
-  postgresql:
-    # See https://cloudnative-pg.io/documentation/current/postgresql_conf/#the-postgresql-section
-    parameters:
-      max_connections: '100'
-      log_checkpoints: 'on'
-      log_lock_waits: 'on'
-      pg_stat_statements.max: '10000'
-      pg_stat_statements.track: 'all'
-      hot_standby_feedback: 'on'
-      # Container images work fine with sysv shared memory
-      shared_memory_type: 'sysv'
-      dynamic_shared_memory_type: 'sysv'
 
   backup:
     barmanObjectStore:
