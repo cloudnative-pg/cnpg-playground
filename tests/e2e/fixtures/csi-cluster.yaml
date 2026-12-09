@@ -1,0 +1,23 @@
+# Single-instance Cluster on the CSI hostpath driver, pinned to the node that
+# runs the driver's plugin pod, as README.md ("Volume Snapshots") describes.
+# No imageName: the operator's default image is used.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-csi
+spec:
+  instances: 1
+  storage:
+    size: 1Gi
+    storageClass: csi-hostpath-sc
+  backup:
+    volumeSnapshot:
+      className: csi-hostpath-snapclass
+      # There is no WAL archive, and an online snapshot cannot be recovered
+      # without one. A cold backup stops the instance for a short time.
+      online: false
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: ${NODE}
+    tolerations:
+      - operator: Exists

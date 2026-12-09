@@ -28,7 +28,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "${repo_root}" || exit 1
 
-shell_scripts=(scripts/*.sh demo/*.sh monitoring/*.sh)
+shell_scripts=(scripts/*.sh demo/*.sh monitoring/*.sh tests/e2e/*.sh)
 
 echo "🔎 Running shellcheck..."
 shellcheck -x --severity=warning "${shell_scripts[@]}"
