@@ -23,6 +23,15 @@
     },
     {
       "customType": "regex",
+      "description": "Tool versions in GitHub workflows annotated with # renovate comments",
+      "fileMatch": ["(^|/)\\.github/workflows/[^/]+\\.ya?ml$"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>[^\\s]+)\\n\\s*[A-Z0-9_]+: (?<currentValue>[^\\s]+)"
+      ],
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
       "description": "GitHub refs in kustomization.yaml resources",
       "fileMatch": ["(^|/)kustomization\\.yaml$"],
       "matchStrings": [
