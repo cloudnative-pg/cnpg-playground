@@ -1,20 +1,16 @@
 name: e2e
 
 # Runs the commands the READMEs tell users to run (see tests/e2e/e2e.sh).
+#
+# Branch protection requires the lint and e2e checks. A check that never runs
+# stays "Expected" and blocks the merge, and so does a skipped matrix job (its
+# name is not expanded). So there is no path filter here: every job always
+# runs, and the lint job decides whether the steps of the scenarios do (see
+# "Check if the scenarios must run"). A push to main always runs them.
 on:
   pull_request:
-    paths: &paths
-      - scripts/**
-      - demo/**
-      - monitoring/**
-      - k8s/**
-      - tests/**
-      - README.md
-      - renovate.json
-      - .github/workflows/e2e.yaml
   push:
     branches: [main]
-    paths: *paths
   schedule:
     # Weekly, to catch changes in what is not pinned: the cnpg plugin, cmctl,
     # the image catalog and the runner image.
@@ -49,8 +45,8 @@ jobs:
       - uses: actions/checkout@v7
       - run: tests/e2e/e2e.sh docs-sync
 
-      # A pull request that changes only Markdown files cannot break the
-      # scenarios: docs-sync is enough for it.
+      # The scenarios run for a pull request that changes a file they exercise,
+      # other than Markdown: docs-sync is enough for the READMEs.
       - name: Check if the scenarios must run
         id: changes
         env:
@@ -60,13 +56,15 @@ jobs:
           scenarios=true
           if [ -n "${PR}" ]; then
             files=$(gh pr diff "${PR}" --name-only -R "${GITHUB_REPOSITORY}")
-            grep -qv '\.md$' <<<"${files}" || scenarios=false
+            { grep -E '^((scripts|demo|monitoring|k8s|tests)/|renovate\.json$|\.github/workflows/e2e\.yaml$)' <<<"${files}" || true; } |
+              grep -qv '\.md$' || scenarios=false
           fi
           echo "scenarios=${scenarios}" >>"${GITHUB_OUTPUT}"
 
+  # The job always runs, so that its checks exist. Its steps run only when RUN
+  # is true: the changes need the scenarios, and a manual run chose this one.
   e2e:
     needs: lint
-    if: needs.lint.outputs.scenarios == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -74,6 +72,7 @@ jobs:
       matrix:
         scenario: [default, klio, klio-only, legacy, csi-hostpath]
     env:
+      RUN: ${{ needs.lint.outputs.scenarios == 'true' && (!inputs.scenario || inputs.scenario == 'all' || inputs.scenario == matrix.scenario) }}
       SCENARIO: ${{ matrix.scenario }}
       # Relative to the checkout
       E2E_DIAG_DIR: diagnostics
@@ -86,6 +85,7 @@ jobs:
       # starts to fail with a new release of one of them, the change under
       # test is not the cause.
       - name: Install the latest cnpg plugin and cmctl
+        if: env.RUN == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -106,13 +106,14 @@ jobs:
 
       # The README asks for this on Linux ("Using Linux or WSL2")
       - name: Raise inotify limits
+        if: env.RUN == 'true'
         run: |
           sudo sysctl fs.inotify.max_user_watches=524288
           sudo sysctl fs.inotify.max_user_instances=512
 
       # The timeout is below the one of the job, so that the next steps run
       - name: Run the scenario
-        if: ${{ !inputs.scenario || inputs.scenario == 'all' || inputs.scenario == matrix.scenario }}
+        if: env.RUN == 'true'
         timeout-minutes: 50
         run: tests/e2e/e2e.sh "${SCENARIO}"
 
