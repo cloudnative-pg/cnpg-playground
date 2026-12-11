@@ -65,6 +65,7 @@ demo-teardown   ./demo/teardown.sh
 
 @ monitoring/README.md
 monitoring      ./setup.sh
+monitoring-teardown ./teardown.sh
 # Same script as above, with other regions or contexts
 - ./setup.sh it de
 - ./setup.sh local

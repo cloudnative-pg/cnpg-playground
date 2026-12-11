@@ -58,7 +58,7 @@ the playground, checks it, and removes it:
 
   default       2 regions (eu, na): setup, monitoring, distributed topology
                 demo with the Barman Cloud Plugin, replication, scheduled
-                backups, Prometheus scraping
+                backups, Prometheus scraping, monitoring teardown
   klio          1 region: Barman Cloud Plugin + Klio, backups and restores
   klio-only     1 region: Klio alone, backup and restore
   legacy        1 region: in-tree Barman, scheduled backup, demo redeployed after its teardown
@@ -419,6 +419,15 @@ prometheus_scrapes() {
             '[.data.activeTargets[] | select(.scrapePool == $pool and .health == "up")] | length > 0'
 }
 
+# monitoring_removed <region>: monitoring/teardown.sh removed the Prometheus
+# operator and Grafana namespaces
+monitoring_removed() {
+    local ns
+    for ns in prometheus-operator grafana; do
+        [ -z "$(kube "$1" get namespace "${ns}" -o name --ignore-not-found)" ] || return 1
+    done
+}
+
 # leftovers: print the Kind clusters and the RustFS containers of the
 # playground. The registry cache containers are not listed: they are meant to
 # survive teardown.
@@ -574,6 +583,11 @@ scenario_default() {
     for region in eu na; do
         wait_scheduled_backups "${region}" "pg-${region}" 1
         retry "${TIMEOUT_READY}" "Prometheus to scrape pg-${region}" prometheus_scrapes "${region}"
+    done
+
+    RUN_DIR="${REPO_ROOT}/monitoring" run_doc monitoring-teardown
+    for region in eu na; do
+        retry "${TIMEOUT_READY}" "the monitoring of ${region} to be removed" monitoring_removed "${region}"
     done
     finish
 }
