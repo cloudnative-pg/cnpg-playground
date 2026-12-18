@@ -77,7 +77,7 @@ jobs:
       # Relative to the checkout
       E2E_DIAG_DIR: diagnostics
       # renovate: datasource=github-releases depName=cert-manager/cmctl
-      CMCTL_VERSION: v2.6.2
+      CMCTL_VERSION: v2.7.0
     steps:
       - uses: actions/checkout@v7
 
