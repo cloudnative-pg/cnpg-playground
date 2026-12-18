@@ -12,8 +12,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Weekly, to catch changes in what is not pinned: the cnpg plugin, cmctl,
-    # the image catalog and the runner image.
+    # Weekly, to catch changes in what is not pinned: the cnpg plugin, the
+    # image catalog and the runner image.
     - cron: "0 5 * * 1"
   workflow_dispatch:
     inputs:
@@ -76,15 +76,18 @@ jobs:
       SCENARIO: ${{ matrix.scenario }}
       # Relative to the checkout
       E2E_DIAG_DIR: diagnostics
+      # renovate: datasource=github-releases depName=cert-manager/cmctl
+      CMCTL_VERSION: v2.6.2
     steps:
       - uses: actions/checkout@v7
 
       # kind, kubectl, helm, jq and docker come with the runner image. The cnpg
-      # plugin and cmctl are the only tools that are not pinned: the README
-      # tells users to install the latest. If this step fails, or a scenario
-      # starts to fail with a new release of one of them, the change under
-      # test is not the cause.
-      - name: Install the latest cnpg plugin and cmctl
+      # plugin is the only tool that is not pinned: the README tells users
+      # to install the latest. If this step fails, or a scenario starts to fail
+      # with a new release of it, the change under test is not the cause.
+      # cmctl is pinned: v2.7.0 makes "cmctl check api" fail with cert-manager
+      # 1.21.
+      - name: Install the cnpg plugin and cmctl
         if: env.RUN == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,7 +97,7 @@ jobs:
           for attempt in 1 2 3; do
             gh release download -R cloudnative-pg/cloudnative-pg --clobber \
               --pattern 'kubectl-cnpg_*_linux_x86_64.tar.gz' &&
-              gh release download -R cert-manager/cmctl --clobber \
+              gh release download -R cert-manager/cmctl "${CMCTL_VERSION}" --clobber \
                 --pattern 'cmctl_linux_amd64.tar.gz' &&
               break
             [ "${attempt}" -lt 3 ] || exit 1
