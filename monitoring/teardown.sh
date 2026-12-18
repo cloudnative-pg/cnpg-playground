@@ -46,7 +46,7 @@ for region in "${REGIONS[@]}"; do
     CONTEXT_NAME=$(get_cluster_context "${region}")
 
     # Check if cluster exists
-    if ! kind get clusters | grep -q "^${K8S_CLUSTER_NAME}$"; then
+    if ! grep -qx "${K8S_CLUSTER_NAME}" <<<"$(kind get clusters)"; then
         echo "⚠️  Cluster '${K8S_CLUSTER_NAME}' not found, skipping region '${region}'"
         continue
     fi
