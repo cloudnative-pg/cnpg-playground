@@ -60,7 +60,7 @@ spec:
     apiGroup: postgresql.cnpg.io
     kind: ClusterImageCatalog
     name: postgresql-minimal-trixie
-    major: 18
+    major: 19
 
   # See https://cloudnative-pg.io/documentation/current/bootstrap/#bootstrap-an-empty-cluster-initdb
   bootstrap:

@@ -37,7 +37,7 @@ spec:
   walStorage:
     size: 1Gi
 
-  imageName: ghcr.io/cloudnative-pg/postgresql:18-system-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19-system-trixie
 
   # See https://cloudnative-pg.io/documentation/current/bootstrap/#bootstrap-an-empty-cluster-initdb
   bootstrap:
