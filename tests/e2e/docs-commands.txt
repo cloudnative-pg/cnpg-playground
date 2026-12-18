@@ -45,8 +45,8 @@ demo-legacy     LEGACY=true ./demo/setup.sh
 demo-klio       KLIO=true ./demo/setup.sh
 demo-klio-only  BARMAN_CLOUD_PLUGIN=false KLIO=true ./demo/setup.sh
 klio-backup     kubectl cnpg backup pg-eu --context kind-k8s-eu --backup-target primary --method plugin --plugin-name klio.cnpg.io
-restore-barman  REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=18 envsubst '${REGION} ${IMAGE_CATALOG_NAME} ${POSTGRESQL_VERSION}' < demo/templates/barman-cloud/cluster-restore.yaml | kubectl --context kind-k8s-local apply -f -
-restore-klio    REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=18 envsubst '${REGION} ${IMAGE_CATALOG_NAME} ${POSTGRESQL_VERSION}' < demo/templates/klio/cluster-restore.yaml | kubectl --context kind-k8s-local apply -f -
+restore-barman  REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=19 envsubst '${REGION} ${IMAGE_CATALOG_NAME} ${POSTGRESQL_VERSION}' < demo/templates/barman-cloud/cluster-restore.yaml | kubectl --context kind-k8s-local apply -f -
+restore-klio    REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=19 envsubst '${REGION} ${IMAGE_CATALOG_NAME} ${POSTGRESQL_VERSION}' < demo/templates/klio/cluster-restore.yaml | kubectl --context kind-k8s-local apply -f -
 restore-wait    kubectl --context kind-k8s-local wait --timeout 10m --for=condition=Ready cluster/pg-local-restore
 restore-cleanup kubectl --context kind-k8s-local delete cluster/pg-local-restore pluginconfiguration/klio-pg-local-restore certificate/pg-local-restore-klio-user secret/pg-local-restore-klio-user
 demo-teardown   ./demo/teardown.sh

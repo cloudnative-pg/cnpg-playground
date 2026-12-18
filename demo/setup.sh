@@ -61,8 +61,8 @@ legacy_templates_dir="${templates_dir}/legacy"
 # Default PostgreSQL major version for plugin mode (selects the entry in
 # IMAGE_CATALOG_NAME's ClusterImageCatalog). Legacy mode still selects a
 # full image name directly, since the catalog only ships minimal images.
-POSTGRESQL_VERSION="${POSTGRESQL_VERSION:-18}"
-POSTGRESQL_LEGACY_IMAGE="${POSTGRESQL_LEGACY_IMAGE:-ghcr.io/cloudnative-pg/postgresql:18-system-trixie}"
+POSTGRESQL_VERSION="${POSTGRESQL_VERSION:-19}"
+POSTGRESQL_LEGACY_IMAGE="${POSTGRESQL_LEGACY_IMAGE:-ghcr.io/cloudnative-pg/postgresql:19-system-trixie}"
 
 # Template file overrides — set any of these to replace the corresponding built-in fragment
 tmpl_cluster="${CLUSTER_TEMPLATE:-${templates_dir}/cluster.yaml}"
