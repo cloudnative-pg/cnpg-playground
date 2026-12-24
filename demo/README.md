@@ -113,11 +113,11 @@ wal2json, pg-crash), followed by the deployment of the PostgreSQL clusters.
 | `REQUIREMENTS_ONLY=true` | `false` | Deploy only CloudNativePG, cert-manager, the Barman Cloud Plugin (unless `BARMAN_CLOUD_PLUGIN=false`), the Klio Operator (with `KLIO=true`), and the `ClusterImageCatalog`; skip ObjectStores/Clusters. A later plain run automatically detects and skips already-installed requirements |
 | `IMAGE_CATALOG_URL=<url>` | [`catalog-minimal-trixie.yaml`](https://github.com/cloudnative-pg/artifacts/blob/main/image-catalogs-extensions/catalog-minimal-trixie.yaml) | `ClusterImageCatalog` manifest applied in every region |
 | `IMAGE_CATALOG_NAME=<name>` | `postgresql-minimal-trixie` | Must match `metadata.name` in `IMAGE_CATALOG_URL`; referenced by the Cluster's `imageCatalogRef` (plugin mode) |
-| `POSTGRESQL_VERSION=<major>` | `18` | PostgreSQL major version selected from the catalog, in plugin mode |
+| `POSTGRESQL_VERSION=<major>` | `19` | PostgreSQL major version selected from the catalog, in plugin mode |
 | `DRY_RUN=true` | `false` | Print the generated YAML to stdout without applying it |
 | `OUTPUT_DIR=<path>` | _(unset)_ | Save the generated YAML to `<path>/<region>.yaml` (one file per region) and apply it |
 | `DRY_RUN=true OUTPUT_DIR=<path>` | | Save the generated YAML to files only, without applying |
-| `POSTGRESQL_LEGACY_IMAGE=<image>` | `ghcr.io/cloudnative-pg/postgresql:18-system-trixie` | PostgreSQL image used directly (`imageName`) in legacy mode; the catalog only ships minimal images, so legacy mode can't use `imageCatalogRef` |
+| `POSTGRESQL_LEGACY_IMAGE=<image>` | `ghcr.io/cloudnative-pg/postgresql:19-system-trixie` | PostgreSQL image used directly (`imageName`) in legacy mode; the catalog only ships minimal images, so legacy mode can't use `imageCatalogRef` |
 | `K8S_CONTEXT_PREFIX` | `kind-` | Prefix of kubectl context names; override when targeting non-Kind clusters |
 | `K8S_NAME` | `k8s-` | Base name of clusters in kubectl context names |
 | `DEBUG=true` | `false` | Enable shell trace output (`set -x`) for debugging |
@@ -257,12 +257,12 @@ same cluster name, so only ever have one applied per region at a time.
 
 ```bash
 # Recovery via the Barman Cloud Plugin
-REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=18 \
+REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=19 \
   envsubst '${REGION} ${IMAGE_CATALOG_NAME} ${POSTGRESQL_VERSION}' \
   < demo/templates/barman-cloud/cluster-restore.yaml | kubectl --context kind-k8s-local apply -f -
 
 # Recovery via Klio
-REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=18 \
+REGION=local IMAGE_CATALOG_NAME=postgresql-minimal-trixie POSTGRESQL_VERSION=19 \
   envsubst '${REGION} ${IMAGE_CATALOG_NAME} ${POSTGRESQL_VERSION}' \
   < demo/templates/klio/cluster-restore.yaml | kubectl --context kind-k8s-local apply -f -
 

@@ -1,0 +1,23 @@
+# New Cluster recovered from the VolumeSnapshot of a cold backup of pg-csi
+# (see csi-cluster.yaml).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-csi-restore
+spec:
+  instances: 1
+  storage:
+    size: 1Gi
+    storageClass: csi-hostpath-sc
+  affinity:
+    nodeSelector:
+      kubernetes.io/hostname: ${NODE}
+    tolerations:
+      - operator: Exists
+  bootstrap:
+    recovery:
+      volumeSnapshots:
+        storage:
+          name: ${SNAPSHOT}
+          kind: VolumeSnapshot
+          apiGroup: snapshot.storage.k8s.io

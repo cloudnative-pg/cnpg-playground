@@ -32,7 +32,7 @@ K8S_BASE_NAME=${K8S_NAME-k8s-}
 
 # RustFS Configuration
 # renovate: datasource=docker depName=rustfs/rustfs
-RUSTFS_VERSION="${RUSTFS_VERSION:-1.0.6}"
+RUSTFS_VERSION="${RUSTFS_VERSION:-1.1.0}"
 RUSTFS_IMAGE="${RUSTFS_IMAGE:-rustfs/rustfs:${RUSTFS_VERSION}}"
 RUSTFS_BASE_NAME="${RUSTFS_BASE_NAME:-objectstore}"
 RUSTFS_BASE_PORT=${RUSTFS_BASE_PORT:-9001}
@@ -43,7 +43,7 @@ RUSTFS_ROOT_PASSWORD="${RUSTFS_ROOT_PASSWORD:-Cl0udNativePGRocks}"
 # one by `mkdir`-ing that directory instead corrupts its data once RustFS
 # writes to it (https://github.com/orgs/rustfs/discussions/997).
 # renovate: datasource=docker depName=rustfs/rc
-RUSTFS_RC_VERSION="${RUSTFS_RC_VERSION:-v0.1.38}"
+RUSTFS_RC_VERSION="${RUSTFS_RC_VERSION:-v0.1.40}"
 RUSTFS_RC_IMAGE="${RUSTFS_RC_IMAGE:-rustfs/rc:${RUSTFS_RC_VERSION}}"
 
 # Optional pull-through registry cache for the Kind nodes (see
@@ -53,7 +53,7 @@ REGISTRY_CACHE="${REGISTRY_CACHE:-false}"
 REMOVE_REGISTRY_CACHE="${REMOVE_REGISTRY_CACHE:-false}"
 REGISTRY_CACHE_BASE_NAME="${REGISTRY_CACHE_BASE_NAME:-kind-registry-cache}"
 # renovate: datasource=docker depName=registry
-REGISTRY_CACHE_VERSION="${REGISTRY_CACHE_VERSION:-3.0.0}"
+REGISTRY_CACHE_VERSION="${REGISTRY_CACHE_VERSION:-3.1.5}"
 REGISTRY_CACHE_IMAGE="${REGISTRY_CACHE_IMAGE:-registry:${REGISTRY_CACHE_VERSION}}"
 
 # --- Common Prerequisite Checks ---
@@ -87,9 +87,9 @@ KUBE_CONFIG_PATH="${REPO_ROOT}/k8s/kube-config.yaml"
 
 # Demo deployment versions
 # renovate: datasource=github-releases depName=cert-manager/cert-manager
-CERT_MANAGER_VERSION="${CERT_MANAGER_VERSION:-v1.21.3}"
+CERT_MANAGER_VERSION="${CERT_MANAGER_VERSION:-v1.22.0}"
 # renovate: datasource=github-releases depName=cloudnative-pg/cloudnative-pg
-CNPG_VERSION="${CNPG_VERSION:-v1.30.2}"
+CNPG_VERSION="${CNPG_VERSION:-v1.31.0}"
 # Derived: bare version and release branch suffix (e.g. v1.29.0 -> 1.29.0, 1.29)
 CNPG_VERSION_BARE="${CNPG_VERSION#v}"
 # shellcheck disable=SC2034 # used by demo/funcs_requirements.sh and demo/teardown.sh
@@ -97,7 +97,7 @@ CNPG_RELEASE_BRANCH="${CNPG_VERSION_BARE%.*}"
 # renovate: datasource=github-releases depName=cloudnative-pg/plugin-barman-cloud
 BARMAN_CLOUD_PLUGIN_VERSION="${BARMAN_CLOUD_PLUGIN_VERSION:-v0.16.0}"
 # renovate: datasource=github-releases depName=cloudnative-pg/klio
-KLIO_VERSION="${KLIO_VERSION:-v0.0.21}"
+KLIO_VERSION="${KLIO_VERSION:-v0.1.2}"
 KLIO_CHART="${KLIO_CHART:-oci://ghcr.io/cloudnative-pg/klio-operator-chart}"
 # renovate: datasource=github-releases depName=grafana/grafana-operator
 GRAFANA_OPERATOR_VERSION="${GRAFANA_OPERATOR_VERSION:-v5.26.0}"
@@ -126,13 +126,13 @@ CSI_DRIVER_HOST_PATH_VERSION="${CSI_DRIVER_HOST_PATH_VERSION:-v1.19.0}"
 # kubernetes-1.35) to pin it.
 CSI_DRIVER_HOST_PATH_DEPLOY_DIR="${CSI_DRIVER_HOST_PATH_DEPLOY_DIR:-kubernetes-latest}"
 # renovate: datasource=github-releases depName=kubernetes-csi/external-snapshotter
-EXTERNAL_SNAPSHOTTER_VERSION="${EXTERNAL_SNAPSHOTTER_VERSION:-v8.7.0}"
+EXTERNAL_SNAPSHOTTER_VERSION="${EXTERNAL_SNAPSHOTTER_VERSION:-v8.7.1}"
 # renovate: datasource=github-releases depName=kubernetes-csi/external-provisioner
-EXTERNAL_PROVISIONER_VERSION="${EXTERNAL_PROVISIONER_VERSION:-v6.4.0}"
+EXTERNAL_PROVISIONER_VERSION="${EXTERNAL_PROVISIONER_VERSION:-v6.4.1}"
 # renovate: datasource=github-releases depName=kubernetes-csi/external-attacher
-EXTERNAL_ATTACHER_VERSION="${EXTERNAL_ATTACHER_VERSION:-v4.13.0}"
+EXTERNAL_ATTACHER_VERSION="${EXTERNAL_ATTACHER_VERSION:-v4.13.1}"
 # renovate: datasource=github-releases depName=kubernetes-csi/external-resizer
-EXTERNAL_RESIZER_VERSION="${EXTERNAL_RESIZER_VERSION:-v2.3.0}"
+EXTERNAL_RESIZER_VERSION="${EXTERNAL_RESIZER_VERSION:-v2.3.1}"
 # renovate: datasource=github-releases depName=kubernetes-csi/external-health-monitor
 EXTERNAL_HEALTH_MONITOR_VERSION="${EXTERNAL_HEALTH_MONITOR_VERSION:-v0.19.0}"
 

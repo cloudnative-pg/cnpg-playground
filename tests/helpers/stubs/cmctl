@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# No-op stand-in for `cmctl`: dry-run tests only check that it is on PATH.
+exit 0
